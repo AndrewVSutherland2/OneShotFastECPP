@@ -99,19 +99,26 @@ jobs:
 
       - name: Run Codex review (no GitHub token passed to this step)
         id: codex
-        uses: openai/codex-action@bdf19a4a223ec2549a3e2274a0cf61556bc07675  # v1
+        uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec  # v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           sandbox: read-only        # marked legacy at this pin (still supported); the
                                     # replacement input is permission-profile: ":read-only".
                                     # Revisit when Dependabot bumps the action pin.
-          model: gpt-6-astra        # GPT-6 Astra (released 2026-09-03), enabled for the
-                                    # fleet's OpenAI project on 2026-09-04; replaced
-                                    # gpt-5.6-sol. Effort stays unset (model default), as
-                                    # it was for Sol; Astra accepts low|medium|high|xhigh|max.
+          model: gpt-6.2-astra      # GPT-6.2 Astra (released 2026-11-17); replaced
+                                    # gpt-6-astra, which the fleet's OpenAI project can no
+                                    # longer call (2026-11-28, zulip-agent-bridge run
+                                    # 46145822094: "Project ... does not have access to
+                                    # model `gpt-6-astra`"). Project access to the new
+                                    # model is not checkable from a repo; the first
+                                    # review run after a deploy is the test. Effort stays
+                                    # unset, i.e. the Codex catalog default, which is
+                                    # `low` for this model (models.json at rust-v0.172.0;
+                                    # it accepts low|medium|high|xhigh|max|ultra).
                                     # CLI support: codex-version is unset, so the action
-                                    # installs npm 'latest' every run, and Astra entered the
-                                    # Codex model catalog in 0.153.1 (2026-09-03, #42605).
+                                    # installs npm 'latest' every run (0.172.0 on
+                                    # 2026-11-28), and the model entered the Codex catalog
+                                    # in 0.171.0 (#62106).
           # effort: high            # escalation knob for heavy PRs (input name verified
                                     # in action.yml at the pinned SHA).
           # The diff is THREE-DOT (merge base...head). On a synchronize event
