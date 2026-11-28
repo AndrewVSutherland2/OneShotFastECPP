@@ -111,16 +111,25 @@ jobs:
                                     # 46145822094: "Project ... does not have access to
                                     # model `gpt-6-astra`"). Project access to the new
                                     # model is not checkable from a repo; the first
-                                    # review run after a deploy is the test. Effort stays
-                                    # unset, i.e. the Codex catalog default, which is
-                                    # `low` for this model (models.json at rust-v0.172.0;
-                                    # it accepts low|medium|high|xhigh|max|ultra).
+                                    # review run after a deploy is the test.
                                     # CLI support: codex-version is unset, so the action
                                     # installs npm 'latest' every run (0.172.0 on
                                     # 2026-11-28), and the model entered the Codex catalog
                                     # in 0.171.0 (#62106).
-          # effort: high            # escalation knob for heavy PRs (input name verified
-                                    # in action.yml at the pinned SHA).
+          # Effort: the fleet default is medium; a repo overrides it with the
+          # Actions repository variable CODEX_REVIEW_EFFORT (owner, on the laptop:
+          #   gh variable set CODEX_REVIEW_EFFORT -R <owner>/<repo> --body high
+          # and 'gh variable delete' to return to the default). An unset or empty
+          # variable is falsy, so || selects medium. The model accepts
+          # low|medium|high|xhigh|max|ultra, and its Codex catalog default --
+          # what an empty effort input gives, and what the fleet ran at before
+          # this line was set -- is low (models.json at rust-v0.172.0). The value
+          # is passed through unchecked: a misspelt one is for Codex to reject.
+          # A variable rather than a file in the tree, so that a PR cannot change
+          # its own reviewer's settings; the claude-box PAT cannot read or write
+          # Actions variables (403, checked 2026-11-28). Input name verified in
+          # action.yml at the pinned SHA.
+          effort: ${{ vars.CODEX_REVIEW_EFFORT || 'medium' }}
           # The diff is THREE-DOT (merge base...head). On a synchronize event
           # base.sha is the base branch's CURRENT tip, not the commit the PR
           # branched from, so once the base has moved a two-dot diff also
